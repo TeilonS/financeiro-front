@@ -81,8 +81,8 @@ export default function Lancamentos() {
       setConfirmId(null)
       toast.success('Lançamento excluído.')
       loadData()
-    } catch {
-      toast.error('Erro ao excluir lançamento.')
+    } catch (err) {
+      toast.error(err.response?.data?.mensagem || 'Erro ao excluir lançamento.')
     } finally {
       setDeleteLoading(false)
     }
