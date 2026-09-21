@@ -132,10 +132,9 @@ export default function Sidebar({ isOpen, onClose }) {
             <div className="w-8 h-8 bg-primary-500 rounded-xl flex items-center justify-center shrink-0 shadow-lg shadow-primary-500/20">
               <Wallet size={16} className="text-white" />
             </div>
-            <div>
-              <p className="font-sans font-bold text-zinc-900 dark:text-white text-base leading-none tracking-tight">Financeiro</p>
-              <p className="text-[10px] text-zinc-500 mt-1 tracking-[0.2em] uppercase font-bold">Inteligente</p>
-            </div>
+            <p className="font-display font-extrabold text-xl leading-none tracking-tight text-zinc-900 dark:text-white">
+              <span className="text-primary-500">M</span> Finanças
+            </p>
           </div>
           <button
             onClick={onClose}

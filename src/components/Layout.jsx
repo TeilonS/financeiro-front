@@ -29,7 +29,7 @@ export default function Layout() {
             <div className="w-6 h-6 bg-primary-500 rounded-lg flex items-center justify-center">
               <Wallet size={12} className="text-white" />
             </div>
-            <span className="font-bold text-zinc-900 dark:text-white text-sm tracking-tight">Financeiro</span>
+            <span className="font-display font-extrabold text-zinc-900 dark:text-white text-base tracking-tight"><span className="text-primary-500">M</span> Finanças</span>
           </div>
         </div>
 
