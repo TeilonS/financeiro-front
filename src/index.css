@@ -51,3 +51,20 @@ html.dark body {
   background: rgba(239, 68, 68, 0.2);
   color: inherit;
 }
+
+/* Autofill do navegador (login): mantém o visual do tema em vez do fundo amarelo */
+.auth-input:-webkit-autofill,
+.auth-input:-webkit-autofill:hover,
+.auth-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #18181b;
+  caret-color: #18181b;
+  -webkit-box-shadow: 0 0 0 1000px #fafafa inset;
+  transition: background-color 9999s ease-in-out 0s;
+}
+.dark .auth-input:-webkit-autofill,
+.dark .auth-input:-webkit-autofill:hover,
+.dark .auth-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #f4f4f5;
+  caret-color: #f4f4f5;
+  -webkit-box-shadow: 0 0 0 1000px #27272a inset;
+}
