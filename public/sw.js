@@ -1,8 +1,8 @@
 /* Service Worker — lembretes de push Web Push */
 
 const MENSAGENS = {
-  dia1:  { title: 'M Finanças — Início do mês', body: 'Hora de registrar os gastos da 2ª quinzena do mês anterior!' },
-  dia15: { title: 'M Finanças — Metade do mês', body: 'Hora de registrar os gastos da 1ª quinzena deste mês!' },
+  dia1:  { title: 'Minhas Finanças — Início do mês', body: 'Hora de registrar os gastos da 2ª quinzena do mês anterior!' },
+  dia15: { title: 'Minhas Finanças — Metade do mês', body: 'Hora de registrar os gastos da 1ª quinzena deste mês!' },
 }
 
 self.addEventListener('push', function (event) {

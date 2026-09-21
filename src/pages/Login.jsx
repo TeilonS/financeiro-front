@@ -80,7 +80,7 @@ export default function Entrar() {
             <Wallet size={26} className="text-white" />
           </div>
           <p className="mt-4 font-display font-extrabold text-3xl tracking-tight text-zinc-900 dark:text-white">
-            <span className="text-primary-500">M</span> Finanças
+            <span className="text-primary-500">Minhas</span> Finanças
           </p>
           <p className="mt-1.5 text-sm text-zinc-500">Suas finanças, sob controle.</p>
         </div>
