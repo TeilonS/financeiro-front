@@ -31,8 +31,11 @@ function CustomTooltip({ active, payload, label }) {
   )
 }
 
-function AIGauge({ value }) {
-  const data = [{ value }, { value: 100 - value }]
+function GaugePoupanca({ value }) {
+  // O valor real pode passar de 100 ou ser negativo (gastou mais do que recebeu).
+  // O desenho precisa de 0 a 100, senão o gráfico sai invertido ou vazio.
+  const desenho = Math.max(0, Math.min(100, value))
+  const data = [{ value: desenho }, { value: 100 - desenho }]
   return (
     <div className="relative w-32 h-32 mx-auto">
       <ResponsiveContainer width="100%" height="100%">
@@ -76,7 +79,7 @@ function CircularBudget({ name, current, limit, percent }) {
 export default function Dashboard() {
   const { mes, ano, mesLabel, nextMes, prevMes } = useMonthNavigation()
   const [loading, setLoading] = useState(true)
-  const [healthScore, setHealthScore] = useState(0)
+  const [taxaPoupanca, setTaxaPoupanca] = useState(0)
   const [dadosResumo, setDadosResumo] = useState({ totalReceitas: 0, totalDespesas: 0, saldo: 0 })
   const [dadosEvolucao, setDadosEvolucao] = useState([])
   const [dadosCategorias, setDadosCategorias] = useState([])
@@ -112,7 +115,9 @@ export default function Dashboard() {
           setDadosResumo(resResumo.value.data)
           const rec = resResumo.value.data.totalReceitas || 0
           const desp = resResumo.value.data.totalDespesas || 0
-          setHealthScore(rec > 0 ? Math.min(100, Math.round(((rec - desp) / rec) * 100)) : 0)
+          // Quanto da receita do mês sobrou. Negativo quando as despesas passam
+          // das receitas — o número real é mostrado, só o gráfico é limitado.
+          setTaxaPoupanca(rec > 0 ? Math.round(((rec - desp) / rec) * 100) : 0)
         }
         if (ok(resEvo)) setDadosEvolucao((resEvo.value.data.meses || []).map(m => ({ ...m, nomeMes: m.nomeMes.substring(0, 3) })))
         if (ok(resCats)) setDadosCategorias(resCats.value.data || [])
@@ -160,8 +165,8 @@ export default function Dashboard() {
            <p className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest mb-1">Projeção Mensal</p>
            <p className="text-xl font-bold text-zinc-900 dark:text-white">{previsao ? fmt(previsao.saldoProjetado) : '---'}</p>
            <div className="flex justify-end gap-2 mt-2">
-              <div className="w-1 h-1 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-[8px] font-bold text-emerald-600 dark:text-emerald-500 uppercase tracking-widest">IA Calculando</span>
+              <div className="w-1 h-1 rounded-full bg-emerald-500" />
+              <span className="text-[8px] font-bold text-emerald-600 dark:text-emerald-500 uppercase tracking-widest">Estimativa do mês</span>
            </div>
         </div>
       </div>
@@ -230,13 +235,18 @@ export default function Dashboard() {
 
             <div className="bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200 dark:border-white/5 p-6 shadow-sm">
                <div className="flex items-center justify-between mb-8">
-                  <h3 className="text-xs font-bold text-zinc-900 dark:text-white uppercase tracking-widest">Assistente de IA</h3>
+                  <h3 className="text-xs font-bold text-zinc-900 dark:text-white uppercase tracking-widest">Taxa de poupança</h3>
                   <div className="p-1.5 bg-primary-500/10 rounded-lg"><ShieldCheck size={14} className="text-primary-500" /></div>
                </div>
-               <AIGauge value={healthScore} />
+               <GaugePoupanca value={taxaPoupanca} />
                <div className="mt-8">
                   <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed text-center px-4 font-medium">
-                    {healthScore > 70 ? "Sua saúde financeira está excelente! Você está poupando bem." : healthScore > 40 ? "Bom equilíbrio, mas atenção aos gastos extras esta semana." : "Aviso: Suas despesas estão muito próximas da sua renda total."}
+                    {taxaPoupanca < 0
+                      ? `Você gastou ${Math.abs(taxaPoupanca)}% a mais do que recebeu neste mês.`
+                      : taxaPoupanca > 70 ? `Sobrou ${taxaPoupanca}% do que você recebeu neste mês.`
+                      : taxaPoupanca > 40 ? `Sobrou ${taxaPoupanca}% do que você recebeu neste mês. Dá para apertar um pouco mais.`
+                      : taxaPoupanca > 0 ? `Sobrou ${taxaPoupanca}% do que você recebeu. As despesas estão perto da renda.`
+                      : 'Suas despesas consumiram toda a receita deste mês.'}
                   </p>
                </div>
             </div>

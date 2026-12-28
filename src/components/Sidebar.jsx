@@ -197,7 +197,7 @@ export default function Sidebar({ isOpen, onClose }) {
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-zinc-900 dark:text-white text-xs font-bold truncate">{user?.nome || 'Usuário'}</p>
-              <p className="text-[10px] text-zinc-500 font-medium">Membro Premium</p>
+              <p className="text-[10px] text-zinc-500 font-medium truncate">{user?.email || ''}</p>
             </div>
           </div>
 
