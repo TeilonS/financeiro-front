@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { FileUp, Loader2, CheckCircle, XCircle, AlertCircle, Upload, CheckSquare } from 'lucide-react'
+import { FileUp, Loader2, CheckCircle, XCircle, AlertCircle, Upload, CheckSquare, Copy } from 'lucide-react'
 import Modal from '../components/Modal'
 import * as extratoApi from '../api/extrato'
 import * as catApi from '../api/categorias'
@@ -193,8 +193,16 @@ export default function Extrato() {
           <div className="mt-5 space-y-3">
             <div className="bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 rounded-xl px-4 py-3 text-sm flex flex-wrap gap-4">
               <span className="text-zinc-700 dark:text-zinc-300">
-                <strong className="text-zinc-400 dark:text-zinc-500 dark:text-white">{uploadResult.totalTransacoes}</strong> transações importadas
+                <strong className="text-zinc-400 dark:text-zinc-500 dark:text-white">{uploadResult.totalTransacoes}</strong>
+                {uploadResult.totalTransacoes === 1 ? ' transação no arquivo' : ' transações no arquivo'}
               </span>
+              {uploadResult.duplicadasIgnoradas > 0 && (
+                <span className="text-sky-700 dark:text-sky-400 flex items-center gap-1">
+                  <Copy size={14} />
+                  <strong>{uploadResult.duplicadasIgnoradas}</strong>
+                  {uploadResult.duplicadasIgnoradas === 1 ? ' já estava importada' : ' já estavam importadas'}
+                </span>
+              )}
               {uploadResult.autoConfirmadas > 0 && (
                 <span className="text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
                   <CheckCircle size={14} />
@@ -214,6 +222,10 @@ export default function Extrato() {
                 onConfirmar={openConfirm} onIgnorar={(item) => handleIgnorar(item, true)}
                 selecionados={selecionados} onToggle={toggleSelecionado}
               />
+            ) : uploadResult.duplicadasIgnoradas > 0 && uploadResult.duplicadasIgnoradas === uploadResult.totalTransacoes ? (
+              <div className="bg-sky-50 dark:bg-sky-900/20 border border-sky-100 dark:border-sky-800 text-sky-700 dark:text-sky-400 text-sm px-4 py-3 rounded-xl flex items-center gap-2">
+                <Copy size={16} /> Nada novo: todas as transações deste arquivo já tinham sido importadas antes.
+              </div>
             ) : (
               <div className="bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 text-sm px-4 py-3 rounded-xl flex items-center gap-2">
                 <CheckCircle size={16} /> Todas as transações foram classificadas automaticamente.
