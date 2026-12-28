@@ -388,16 +388,16 @@ function AtivoCard({ inv, onEdit, onHistory, onDelete, onSnapshot }) {
             <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mt-0.5">{inv.instituicao}</p>
           </div>
         </div>
-        <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
-          <button onClick={onEdit} className="p-1.5 hover:bg-zinc-50 dark:hover:bg-white/5 rounded-xl text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors">
+        <div className="flex gap-1 opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 transition-opacity shrink-0">
+          <button onClick={onEdit} className="p-2.5 [@media(hover:hover)]:p-1.5 hover:bg-zinc-50 dark:hover:bg-white/5 rounded-xl text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors">
             <Pencil size={14} />
           </button>
           {!temTicker && (
-            <button onClick={onHistory} className="p-1.5 hover:bg-zinc-50 dark:hover:bg-white/5 rounded-xl text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors">
+            <button onClick={onHistory} className="p-2.5 [@media(hover:hover)]:p-1.5 hover:bg-zinc-50 dark:hover:bg-white/5 rounded-xl text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors">
               <History size={14} />
             </button>
           )}
-          <button onClick={onDelete} className="p-1.5 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-xl text-zinc-400 hover:text-red-500 transition-colors">
+          <button onClick={onDelete} className="p-2.5 [@media(hover:hover)]:p-1.5 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-xl text-zinc-400 hover:text-red-500 transition-colors">
             <Trash2 size={14} />
           </button>
         </div>

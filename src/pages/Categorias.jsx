@@ -186,7 +186,7 @@ function CategoryCard({ cat, deletandoId, setDeletandoId, handleDelete, isRoot }
         </div>
       ) : (
         <button onClick={() => setDeletandoId(cat.id)}
-          className="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg text-zinc-400 dark:text-zinc-500 hover:text-red-500 transition-colors opacity-0 group-hover:opacity-100">
+          className="p-2.5 [@media(hover:hover)]:p-1.5 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg text-zinc-400 dark:text-zinc-500 hover:text-red-500 transition-colors opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100">
           <Trash2 size={14} />
         </button>
       )}
