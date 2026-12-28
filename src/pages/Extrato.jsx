@@ -193,7 +193,7 @@ export default function Extrato() {
           <div className="mt-5 space-y-3">
             <div className="bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 rounded-xl px-4 py-3 text-sm flex flex-wrap gap-4">
               <span className="text-zinc-700 dark:text-zinc-300">
-                <strong className="text-zinc-400 dark:text-zinc-500 dark:text-white">{uploadResult.totalTransacoes}</strong>
+                <strong className="text-zinc-900 dark:text-white">{uploadResult.totalTransacoes}</strong>
                 {uploadResult.totalTransacoes === 1 ? ' transação no arquivo' : ' transações no arquivo'}
               </span>
               {uploadResult.duplicadasIgnoradas > 0 && (
@@ -215,6 +215,31 @@ export default function Extrato() {
                 </span>
               )}
             </div>
+
+            {uploadResult.duplicadas?.length > 0 && (
+              <details className="bg-white dark:bg-zinc-900 border border-sky-100 dark:border-sky-900/40 rounded-xl overflow-hidden">
+                <summary className="px-4 py-3 text-sm text-sky-700 dark:text-sky-400 cursor-pointer select-none">
+                  Ver o que não foi importado ({uploadResult.duplicadas.length})
+                </summary>
+                <ul className="border-t border-zinc-100 dark:border-zinc-800 divide-y divide-zinc-100 dark:divide-zinc-800">
+                  {uploadResult.duplicadas.map((d, i) => (
+                    <li key={i} className="px-4 py-2.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm">
+                      <span className="text-zinc-700 dark:text-zinc-300 break-words min-w-0">{d.descricao}</span>
+                      <span className="flex items-baseline gap-3 shrink-0">
+                        <span className="text-zinc-500 dark:text-zinc-400">{formatDate(d.data)}</span>
+                        <span className={d.tipo === 'RECEITA'
+                          ? 'text-emerald-600 dark:text-emerald-400 font-medium'
+                          : 'text-zinc-900 dark:text-white font-medium'}>{fmt(d.valor)}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="px-4 py-3 text-xs text-zinc-500 dark:text-zinc-400 border-t border-zinc-100 dark:border-zinc-800">
+                  Essas transações já estavam no banco. Se alguma aqui não for repetida de verdade,
+                  lance à mão em Lançamentos.
+                </p>
+              </details>
+            )}
 
             {uploadResult.transacoes?.length > 0 ? (
               <PendentesList
