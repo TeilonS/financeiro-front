@@ -192,10 +192,13 @@ function TabComparativo() {
     load()
   }, [mesAtual, anoAtual])
 
+  // A API devolve ComparativoResponse: { periodoAtual, periodoAnterior, variacao* },
+  // e cada periodo é um PeriodoResumo { mes, ano, totalReceitas, totalDespesas, saldo }.
+  const num = (v) => Number(v ?? 0)
   const barData = dados ? [
-    { nome: 'Receitas', atual: dados.receitasAtual || 0, anterior: dados.receitasAnterior || 0 },
-    { nome: 'Despesas', atual: dados.despesasAtual || 0, anterior: dados.despesasAnterior || 0 },
-    { nome: 'Saldo', atual: dados.saldoAtual || 0, anterior: dados.saldoAnterior || 0 },
+    { nome: 'Receitas', atual: num(dados.periodoAtual?.totalReceitas), anterior: num(dados.periodoAnterior?.totalReceitas) },
+    { nome: 'Despesas', atual: num(dados.periodoAtual?.totalDespesas), anterior: num(dados.periodoAnterior?.totalDespesas) },
+    { nome: 'Saldo', atual: num(dados.periodoAtual?.saldo), anterior: num(dados.periodoAnterior?.saldo) },
   ] : []
 
   return (
