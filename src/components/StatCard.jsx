@@ -21,7 +21,7 @@ export default function StatCard({ label, value, icon: Icon, color = 'primary', 
   const iconCls = iconColors[color] ?? iconColors.primary
 
   return (
-    <div className={`relative bg-white dark:bg-zinc-900/50 backdrop-blur-sm rounded-3xl border border-zinc-100 dark:${border} p-8 overflow-hidden group transition-all hover:shadow-xl hover:shadow-primary-500/5 dark:hover:border-primary-500/50 shadow-sm shadow-zinc-200/50 dark:shadow-none`}>
+    <div className={`relative bg-white dark:bg-zinc-900/50 backdrop-blur-sm rounded-3xl border border-zinc-100 dark:${border} p-6 2xl:p-8 overflow-hidden group transition-all hover:shadow-xl hover:shadow-primary-500/5 dark:hover:border-primary-500/50 shadow-sm shadow-zinc-200/50 dark:shadow-none`}>
       {/* Label + icon */}
       <div className="flex items-center justify-between mb-6">
         <p className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-[0.2em]">{label}</p>
@@ -31,7 +31,7 @@ export default function StatCard({ label, value, icon: Icon, color = 'primary', 
       </div>
 
       {/* Valor — protagonista */}
-      <p className="font-sans text-3xl font-bold text-zinc-900 dark:text-white tracking-tight tabular-nums">{value}</p>
+      <p className="font-sans text-2xl 2xl:text-3xl font-bold text-zinc-900 dark:text-white tracking-tight tabular-nums whitespace-nowrap">{value}</p>
 
       {/* Contexto */}
       {(subtitle || trend !== undefined) && (
