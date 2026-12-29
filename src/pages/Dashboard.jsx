@@ -48,7 +48,7 @@ function GaugePoupanca({ value }) {
       </ResponsiveContainer>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="text-xl font-bold text-zinc-900 dark:text-white">{value}%</span>
-        <span className="text-[8px] font-bold text-zinc-500 uppercase tracking-widest">Precisão</span>
+        <span className="text-[8px] font-bold text-zinc-500 uppercase tracking-widest">da receita</span>
       </div>
     </div>
   )
@@ -144,7 +144,7 @@ export default function Dashboard() {
       {/* Top Section */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 mb-8 md:mb-12 items-center">
         <div className="md:col-span-4">
-          <p className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest mb-2">Visão Geral Inteligente</p>
+          <p className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest mb-2">Saldo do mês</p>
           <h1 className="font-sans text-4xl font-bold text-zinc-900 dark:text-white tracking-tighter">{fmt(dadosResumo.saldo)}</h1>
           <div className="flex items-center gap-2 mt-4">
              <div className="flex items-center gap-1 text-zinc-500 bg-white dark:bg-zinc-900 shadow-sm border border-zinc-200 dark:border-white/5 px-2 py-1 rounded-lg">
