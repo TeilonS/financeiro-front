@@ -3,7 +3,7 @@ import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
 import {
-  LayoutDashboard, Receipt, Tag, Target,
+  LayoutDashboard, Receipt, Tag,
   FileUp, BarChart2, RefreshCw, LogOut, Wallet, CreditCard, PiggyBank, Moon, Sun, HardDrive, X, KeyRound, Loader2
 } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -15,7 +15,6 @@ const links = [
   { to: '/categorias',   label: 'Categorias',   Icon: Tag },
   { to: '/cartoes',      label: 'Cartões',      Icon: CreditCard },
   { to: '/orcamentos',   label: 'Orçamentos',   Icon: PiggyBank },
-  { to: '/metas',        label: 'Metas',        Icon: Target },
   { to: '/extrato',      label: 'Extrato',      Icon: FileUp },
   { to: '/relatorios',   label: 'Relatórios',   Icon: BarChart2 },
   { to: '/recorrencias', label: 'Recorrências', Icon: RefreshCw },

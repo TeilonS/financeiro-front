@@ -10,7 +10,6 @@ import ResetPassword from './pages/ResetPassword'
 const Dashboard    = lazy(() => import('./pages/Dashboard'))
 const Lancamentos  = lazy(() => import('./pages/Lancamentos'))
 const Categorias   = lazy(() => import('./pages/Categorias'))
-const Metas        = lazy(() => import('./pages/Metas'))
 const Extrato      = lazy(() => import('./pages/Extrato'))
 const Relatorios   = lazy(() => import('./pages/Relatorios'))
 const Recorrencias = lazy(() => import('./pages/Recorrencias'))
@@ -53,7 +52,10 @@ export default function App() {
               <Route path="categorias" element={<Suspense fallback={<PageLoader />}><Categorias /></Suspense>} />
               <Route path="cartoes" element={<Suspense fallback={<PageLoader />}><Cartoes /></Suspense>} />
               <Route path="orcamentos" element={<Suspense fallback={<PageLoader />}><Orcamentos /></Suspense>} />
-              <Route path="metas" element={<Suspense fallback={<PageLoader />}><Metas /></Suspense>} />
+              {/* Metas virou Orçamentos: são a mesma coisa, limite por categoria e mês.
+                  Quem tinha /metas salvo ou nos favoritos cai em Orçamentos em vez de
+                  numa tela vazia. */}
+              <Route path="metas" element={<Navigate to="/orcamentos" replace />} />
               <Route path="extrato" element={<Suspense fallback={<PageLoader />}><Extrato /></Suspense>} />
               <Route path="relatorios" element={<Suspense fallback={<PageLoader />}><Relatorios /></Suspense>} />
               <Route path="recorrencias" element={<Suspense fallback={<PageLoader />}><Recorrencias /></Suspense>} />

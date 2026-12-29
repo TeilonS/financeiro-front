@@ -56,7 +56,7 @@ export default function Backup() {
           </div>
           <div className="flex-1">
             <h2 className="text-lg font-bold text-zinc-900 dark:text-white">Exportar dados</h2>
-            <p className="text-sm text-zinc-500 mt-1 mb-6">Baixa um arquivo JSON com todos os seus dados: categorias, lançamentos, metas, orçamentos, cartões e recorrências.</p>
+            <p className="text-sm text-zinc-500 mt-1 mb-6">Baixa um arquivo JSON com todos os seus dados: categorias, lançamentos, orçamentos, cartões e recorrências.</p>
             <button onClick={handleExport} disabled={loading} className="bg-primary-500 hover:bg-primary-600 text-white px-6 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2">
               {loading && <Loader2 size={16} className="animate-spin" />}
               Exportar backup
@@ -89,7 +89,7 @@ export default function Backup() {
               <h3 className="font-bold">O que é incluído no backup</h3>
            </div>
            <ul className="grid grid-cols-2 gap-y-2 gap-x-8">
-              {['Categorias', 'Lançamentos', 'Metas', 'Orçamentos', 'Cartões', 'Recorrências'].map(item => (
+              {['Categorias', 'Lançamentos', 'Orçamentos', 'Cartões', 'Recorrências'].map(item => (
                 <li key={item} className="flex items-center gap-2 text-sm text-zinc-500">
                   <div className="w-1 h-1 rounded-full bg-primary-500" />
                   {item}
