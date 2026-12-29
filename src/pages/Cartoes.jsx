@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Plus, Pencil, Trash2, Loader2, CreditCard, AlertCircle } from 'lucide-react'
 import Modal from '../components/Modal'
+import ConfirmModal from '../components/ConfirmModal'
 import FaturaModal from '../components/FaturaModal'
 import * as cartoesApi from '../api/cartoes'
 import { fmt } from '../utils/formatters'
@@ -20,7 +21,8 @@ export default function Cartoes() {
   const [form, setForm] = useState(EMPTY)
   const [formLoading, setFormLoading] = useState(false)
   const [formError, setFormError] = useState('')
-  const [deletandoId, setDeletandoId] = useState(null)
+  const [excluindo, setExcluindo] = useState(null)
+  const [excluindoLoading, setExcluindoLoading] = useState(false)
   const [faturaCartao, setFaturaCartao] = useState(null)
 
   async function load() {
@@ -54,9 +56,24 @@ export default function Cartoes() {
     finally { setFormLoading(false) }
   }
 
-  async function handleDelete(id) {
-    try { await cartoesApi.deletar(id); setDeletandoId(null); load() }
+  // Abre a confirmação já sabendo quantas faturas serão apagadas junto.
+  async function abrirExclusao(cartao) {
+    setExcluindo({ id: cartao.id, nome: cartao.nome, vinculos: null, carregando: true })
+    try {
+      const { data } = await cartoesApi.previaExclusao(cartao.id)
+      setExcluindo({ id: cartao.id, nome: data.nome, vinculos: data.vinculos || [], carregando: false })
+    } catch {
+      // Sem a prévia dá para excluir mesmo assim, só sem detalhar o que vai junto.
+      setExcluindo({ id: cartao.id, nome: cartao.nome, vinculos: null, carregando: false })
+    }
+  }
+
+  async function handleDelete() {
+    if (!excluindo) return
+    setExcluindoLoading(true)
+    try { await cartoesApi.deletar(excluindo.id); setExcluindo(null); load() }
     catch { setError('Erro ao excluir cartão.') }
+    finally { setExcluindoLoading(false) }
   }
 
   const totalFaturas = cartoes.reduce((s, c) => s + (c.faturaMesAtual || 0), 0)
@@ -126,17 +143,8 @@ export default function Cartoes() {
                     </div>
                   </div>
                   <div className="flex gap-1">
-                    {deletandoId === c.id ? (
-                      <div className="flex items-center gap-1">
-                        <button onClick={() => handleDelete(c.id)} className="text-xs text-zinc-900 dark:text-white bg-red-500 hover:bg-red-600 px-2 py-1 rounded-lg">Sim</button>
-                        <button onClick={() => setDeletandoId(null)} className="text-xs bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 px-2 py-1 rounded-lg">Não</button>
-                      </div>
-                    ) : (
-                      <>
-                        <button onClick={() => openEdit(c)} className="p-1.5 hover:bg-zinc-50 dark:bg-zinc-800 rounded-lg text-zinc-400 dark:text-zinc-500 dark:text-zinc-500 hover:text-zinc-400 dark:text-zinc-500 dark:text-zinc-500 dark:hover:text-zinc-400 dark:text-zinc-500 dark:text-zinc-500"><Pencil size={14} /></button>
-                        <button onClick={() => setDeletandoId(c.id)} className="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg text-zinc-400 dark:text-zinc-500 dark:text-zinc-500 hover:text-red-500"><Trash2 size={14} /></button>
-                      </>
-                    )}
+                    <button onClick={() => openEdit(c)} aria-label={`Editar ${c.nome}`} className="p-2.5 [@media(hover:hover)]:p-1.5 hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-lg text-zinc-400 dark:text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300"><Pencil size={14} /></button>
+                    <button onClick={() => abrirExclusao(c)} aria-label={`Excluir ${c.nome}`} className="p-2.5 [@media(hover:hover)]:p-1.5 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg text-zinc-400 dark:text-zinc-500 hover:text-red-500"><Trash2 size={14} /></button>
                   </div>
                 </div>
 
@@ -209,6 +217,24 @@ export default function Cartoes() {
           </div>
         </form>
       </Modal>
+
+      <ConfirmModal
+        open={!!excluindo}
+        onClose={() => setExcluindo(null)}
+        onConfirm={handleDelete}
+        loading={excluindoLoading}
+        confirmLabel="Excluir tudo"
+        title={`Excluir o cartão "${excluindo?.nome}"?`}
+        description={
+          excluindo?.carregando
+            ? 'Verificando o que será apagado junto...'
+            : excluindo?.vinculos?.length
+              ? `Vão junto, sem volta: ${excluindo.vinculos.map(v => v.rotulo).join(' e ')}.`
+              : excluindo?.vinculos
+                ? 'Não há faturas registradas neste cartão. A exclusão não tem volta.'
+                : 'Não consegui verificar o que será apagado junto. A exclusão não tem volta.'
+        }
+      />
     </div>
   )
 }

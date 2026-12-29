@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Plus, Trash2, Loader2, TrendingUp, History, Landmark, ShieldCheck, Pencil, Check, X, RefreshCw, BarChart2 } from 'lucide-react'
 import Modal from '../components/Modal'
+import ConfirmModal from '../components/ConfirmModal'
 import ResumoCarteira from '../components/ResumoCarteira'
 import ProventosRecebidos from '../components/ProventosRecebidos'
 import * as investimentosApi from '../api/investimentos'
@@ -50,6 +51,8 @@ export default function Investimentos() {
   const [selectedInv, setSelectedInv] = useState(null)
   const [snapshotForm, setSnapshotForm] = useState(EMPTY_SNAPSHOT)
   const [historyModalOpen, setHistoryModalOpen] = useState(false)
+  const [excluindo, setExcluindo] = useState(null)
+  const [excluindoLoading, setExcluindoLoading] = useState(false)
   const [historico, setHistorico] = useState([])
   const [historyLoading, setHistoryLoading] = useState(false)
   const [reserva, setReserva] = useState(0)
@@ -146,10 +149,24 @@ export default function Investimentos() {
     finally { setHistoryLoading(false) }
   }
 
-  async function handleDelete(id) {
-    if (!confirm('Deseja realmente excluir este investimento?')) return
-    try { await investimentosApi.deletar(id); load() }
+  // Abre a confirmação já sabendo o que será apagado junto (saldos e proventos).
+  async function abrirExclusao(inv) {
+    setExcluindo({ id: inv.id, nome: inv.nome, vinculos: null, carregando: true })
+    try {
+      const { data } = await investimentosApi.previaExclusao(inv.id)
+      setExcluindo({ id: inv.id, nome: data.nome, vinculos: data.vinculos || [], carregando: false })
+    } catch {
+      // Sem a prévia dá para excluir mesmo assim, só sem detalhar o que vai junto.
+      setExcluindo({ id: inv.id, nome: inv.nome, vinculos: null, carregando: false })
+    }
+  }
+
+  async function handleDelete() {
+    if (!excluindo) return
+    setExcluindoLoading(true)
+    try { await investimentosApi.deletar(excluindo.id); setExcluindo(null); load() }
     catch { toast.error('Erro ao excluir investimento.') }
+    finally { setExcluindoLoading(false) }
   }
 
   const totalInvestido = investimentos.reduce((s, i) => s + (i.saldoAtual || 0), 0)
@@ -244,7 +261,7 @@ export default function Investimentos() {
               inv={inv}
               onEdit={() => openEdit(inv)}
               onHistory={() => openHistory(inv)}
-              onDelete={() => handleDelete(inv.id)}
+              onDelete={() => abrirExclusao(inv)}
               onSnapshot={() => { setSelectedInv(inv); setSnapshotForm(EMPTY_SNAPSHOT); setSnapshotModalOpen(true) }}
             />
           ))}
@@ -361,6 +378,24 @@ export default function Investimentos() {
           )}
         </div>
       </Modal>
+
+      <ConfirmModal
+        open={!!excluindo}
+        onClose={() => setExcluindo(null)}
+        onConfirm={handleDelete}
+        loading={excluindoLoading}
+        confirmLabel="Excluir tudo"
+        title={`Excluir "${excluindo?.nome}"?`}
+        description={
+          excluindo?.carregando
+            ? 'Verificando o que será apagado junto...'
+            : excluindo?.vinculos?.length
+              ? `Vão junto, sem volta: ${excluindo.vinculos.map(v => v.rotulo).join(' e ')}.`
+              : excluindo?.vinculos
+                ? 'Não há saldos nem proventos ligados a este investimento. A exclusão não tem volta.'
+                : 'Não consegui verificar o que será apagado junto. A exclusão não tem volta.'
+        }
+      />
     </div>
   )
 }
