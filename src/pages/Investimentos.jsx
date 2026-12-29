@@ -78,9 +78,21 @@ export default function Investimentos() {
   async function handleAtualizarCotacoes() {
     setAtualizandoCotacoes(true)
     try {
-      await investimentosApi.atualizarCotacoes()
+      const { data } = await investimentosApi.atualizarCotacoes()
       await load()
-      toast.success('Cotações atualizadas!')
+      // A API devolve quantos ativos tinham ticker e quantos tiveram preço novo.
+      // Antes a tela dizia "Cotações atualizadas!" mesmo quando nenhuma voltava.
+      const { total = 0, atualizados = 0, falharam = [] } = data || {}
+      if (total === 0) {
+        toast('Nenhum ativo com ticker cadastrado para atualizar.')
+      } else if (atualizados === total) {
+        toast.success(atualizados === 1 ? '1 cotação atualizada.' : `${atualizados} cotações atualizadas.`)
+      } else if (atualizados === 0) {
+        toast.error(`Nenhuma das ${total} cotações foi atualizada.${falharam.length ? ' Sem resposta para: ' + falharam.join(', ') + '.' : ''}`)
+      } else {
+        toast(`${atualizados} de ${total} cotações atualizadas.${falharam.length ? ' Sem resposta para: ' + falharam.join(', ') + '.' : ''}`,
+              { icon: '⚠️' })
+      }
     } catch {
       toast.error('Erro ao atualizar cotações.')
     } finally {
