@@ -329,7 +329,7 @@ export default function Extrato() {
               <select
                 value={confirmCatId} onChange={(e) => setConfirmCatId(e.target.value)}
                 className="w-full px-4 py-2.5 border border-zinc-300 dark:border-zinc-700 rounded-xl text-sm bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500">
-                <option value="">Sem categoria</option>
+                <option value="" disabled>Selecione uma categoria</option>
                 {categorias
                   .filter(c => !confirmModal.tipo || c.tipo === confirmModal.tipo)
                   .map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}
@@ -341,7 +341,7 @@ export default function Extrato() {
                 className="flex-1 border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 py-2.5 rounded-xl text-sm font-medium transition-colors">
                 Cancelar
               </button>
-              <button onClick={handleConfirmar} disabled={confirmLoading}
+              <button onClick={handleConfirmar} disabled={confirmLoading || !confirmCatId}
                 className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-zinc-900 dark:text-white py-2.5 rounded-xl text-sm font-medium transition-colors disabled:opacity-60 flex items-center justify-center gap-2">
                 {confirmLoading && <Loader2 size={14} className="animate-spin" />}
                 Confirmar

@@ -255,8 +255,8 @@ export default function Lancamentos() {
           </div>
           <div>
             <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Categoria</label>
-            <select value={form.categoriaId} onChange={set('categoriaId')} className={inputCls}>
-              <option value="">Sem categoria</option>
+            <select value={form.categoriaId} onChange={set('categoriaId')} className={inputCls} required>
+              <option value="" disabled>Selecione uma categoria</option>
               {catsFiltradas.map(c => <option key={c.id} value={c.id}>{c.categoriaPaiNome ? `${c.categoriaPaiNome} › ` : ''}{c.nome}</option>)}
             </select>
           </div>
