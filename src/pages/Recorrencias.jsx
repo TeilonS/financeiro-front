@@ -12,6 +12,34 @@ const FREQUENCIAS = [
   { value: 'ANUAL', label: 'Anual' },
 ]
 
+const DIAS_DA_SEMANA = [
+  { value: 1, label: 'Segunda-feira' }, { value: 2, label: 'Terça-feira' },
+  { value: 3, label: 'Quarta-feira' }, { value: 4, label: 'Quinta-feira' },
+  { value: 5, label: 'Sexta-feira' }, { value: 6, label: 'Sábado' },
+  { value: 7, label: 'Domingo' },
+]
+
+const MESES_DO_ANO = [
+  'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+  'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro',
+]
+
+/**
+ * diaReferencia muda de significado conforme a frequência, e a tela precisa
+ * perguntar a coisa certa: dia do mês, dia da semana ou mês do ano. Um campo
+ * numérico de 1 a 28 para os três deixava o usuário escolher "dia 8" numa
+ * semanal, que a API aceitava e depois derrubava a geração de lançamentos.
+ */
+function descreverFrequencia(frequencia, dia) {
+  if (frequencia === 'SEMANAL') {
+    return `Toda ${(DIAS_DA_SEMANA.find(d => d.value === dia)?.label || '?').toLowerCase()}`
+  }
+  if (frequencia === 'ANUAL') {
+    return `Todo ano em ${MESES_DO_ANO[dia - 1] || '?'}`
+  }
+  return `Dia ${dia} de cada mês`
+}
+
 const EMPTY_FORM = {
   descricao: '', valor: '', tipo: 'DESPESA', frequencia: 'MENSAL',
   diaReferencia: '1', dataInicio: '', dataFim: '', categoriaId: '',
@@ -123,13 +151,28 @@ export default function Recorrencias() {
             Gerar
           </button>
           {gerarResult !== null && (
-            <div className="flex items-center gap-2 text-sm text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-800 px-4 py-2 rounded-xl">
-              <CheckCircle size={15} />
-              {typeof gerarResult === 'object' && gerarResult.quantidade !== undefined
-                ? `${gerarResult.quantidade} lançamento(s) gerado(s)`
-                : typeof gerarResult === 'number'
-                  ? `${gerarResult} lançamento(s) gerado(s)`
-                  : 'Lançamentos gerados com sucesso'}
+            <div className="space-y-2">
+              {/* A API devolve GerarLancamentosResponse: { gerados, lancamentos, ignoradas }.
+                  A tela lia "quantidade", campo que não existe, e por isso o número
+                  nunca aparecia. */}
+              <div className="flex items-center gap-2 text-sm text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-800 px-4 py-2 rounded-xl">
+                <CheckCircle size={15} />
+                {gerarResult.gerados === 0
+                  ? 'Nenhum lançamento novo: os deste mês já tinham sido gerados.'
+                  : gerarResult.gerados === 1
+                    ? '1 lançamento gerado'
+                    : `${gerarResult.gerados} lançamentos gerados`}
+              </div>
+              {gerarResult.ignoradas?.length > 0 && (
+                <div className="flex items-start gap-2 text-sm text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-800 px-4 py-2 rounded-xl">
+                  <AlertCircle size={15} className="shrink-0 mt-0.5" />
+                  <span>
+                    Não deu para gerar {gerarResult.ignoradas.length === 1 ? 'esta recorrência' : 'estas recorrências'}:{' '}
+                    <strong>{gerarResult.ignoradas.join(', ')}</strong>. O dia informado não combina com a frequência —
+                    desative e cadastre de novo.
+                  </span>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -183,9 +226,7 @@ export default function Recorrencias() {
                     {fmt(r.valor)}
                   </p>
                   <p className="text-xs text-zinc-400 dark:text-zinc-500 dark:text-zinc-500">
-                    {r.frequencia === 'MENSAL' ? `Dia ${r.diaReferencia} de cada mês` :
-                     r.frequencia === 'SEMANAL' ? `Toda semana (dia ${r.diaReferencia})` :
-                     `Dia ${r.diaReferencia} do ano`}
+                    {descreverFrequencia(r.frequencia, r.diaReferencia)}
                   </p>
                 </div>
 
@@ -242,13 +283,34 @@ export default function Recorrencias() {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Frequência</label>
-              <select value={form.frequencia} onChange={set('frequencia')} className={inputCls}>
+              <select value={form.frequencia}
+                      onChange={e => setForm(f => ({ ...f, frequencia: e.target.value, diaReferencia: '1' }))}
+                      className={inputCls}>
                 {FREQUENCIAS.map(f => <option key={f.value} value={f.value}>{f.label}</option>)}
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Dia referência (1–28)</label>
-              <input type="number" required min="1" max="28" value={form.diaReferencia} onChange={set('diaReferencia')} className={inputCls} />
+              {form.frequencia === 'SEMANAL' ? (
+                <>
+                  <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Dia da semana</label>
+                  <select value={form.diaReferencia} onChange={set('diaReferencia')} className={inputCls} required>
+                    {DIAS_DA_SEMANA.map(d => <option key={d.value} value={d.value}>{d.label}</option>)}
+                  </select>
+                </>
+              ) : form.frequencia === 'ANUAL' ? (
+                <>
+                  <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Mês</label>
+                  <select value={form.diaReferencia} onChange={set('diaReferencia')} className={inputCls} required>
+                    {MESES_DO_ANO.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
+                  </select>
+                </>
+              ) : (
+                <>
+                  <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Dia do mês (1–31)</label>
+                  <input type="number" required min="1" max="31" value={form.diaReferencia} onChange={set('diaReferencia')} className={inputCls} />
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Em meses mais curtos, cai no último dia.</p>
+                </>
+              )}
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
