@@ -12,6 +12,22 @@ const EMPTY = { nome: '', limite: '', diaVencimento: '', cor: '#EF4444' }
 
 const inputCls = 'w-full px-4 py-2.5 border border-zinc-300 dark:border-zinc-700 rounded-xl text-sm bg-zinc-50 dark:bg-zinc-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500'
 
+/**
+ * Dias até o próximo vencimento. Zera a hora dos dois lados: comparando
+ * "agora" (com hora) contra a meia-noite do dia do vencimento, o próprio dia
+ * do vencimento já contava como passado e a tela mostrava cerca de 30 dias.
+ *
+ * Dia que não existe no mês (31 em abril) cai no último dia do mês, como fazem
+ * os bancos, em vez de transbordar para o mês seguinte.
+ */
+function diasAteVencimento(diaVencimento, agora = new Date()) {
+  const hoje = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate())
+  const noMes = (ano, mes) => new Date(ano, mes, Math.min(diaVencimento, new Date(ano, mes + 1, 0).getDate()))
+  let venc = noMes(hoje.getFullYear(), hoje.getMonth())
+  if (venc < hoje) venc = noMes(hoje.getFullYear(), hoje.getMonth() + 1)
+  return Math.round((venc - hoje) / 86400000)
+}
+
 export default function Cartoes() {
   const [cartoes, setCartoes] = useState([])
   const [loading, setLoading] = useState(true)
@@ -122,12 +138,7 @@ export default function Cartoes() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {cartoes.map(c => {
             const pct = c.limite > 0 ? Math.min((c.faturaMesAtual / c.limite) * 100, 100) : 0
-            const venceEm = (() => {
-              const hoje = new Date()
-              const venc = new Date(hoje.getFullYear(), hoje.getMonth(), c.diaVencimento)
-              if (venc < hoje) venc.setMonth(venc.getMonth() + 1)
-              return Math.ceil((venc - hoje) / 86400000)
-            })()
+            const venceEm = diasAteVencimento(c.diaVencimento)
             return (
               <div key={c.id} className="bg-white dark:bg-zinc-900 shadow-sm border border-zinc-100 dark:border-zinc-800 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-sm p-5">
                 <div className="flex items-start justify-between mb-4">
