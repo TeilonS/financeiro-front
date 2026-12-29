@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-e-lint:
+    name: Build e lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Preparar Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Instalar as dependências
+        run: npm ci
+
+      # O lint está em 0 erros desde 28/12/2026. Os avisos de
+      # react-hooks/exhaustive-deps que restam não derrubam o build;
+      # erro novo, sim.
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
