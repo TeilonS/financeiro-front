@@ -48,6 +48,23 @@ export default function Extrato() {
 
   useEffect(() => { loadPendentes() }, [])
 
+  /**
+   * Relê a lista no servidor depois de confirmar. Ao confirmar uma transação, o
+   * backend aprende a regra e confirma junto as outras de descrição parecida —
+   * filtrar só a linha clicada deixava na tela transação que já não está pendente.
+   */
+  async function recarregarAposConfirmar() {
+    try {
+      const { data } = await extratoApi.pendentes()
+      const vivas = data || []
+      setPendentesExist(vivas)
+      const idsVivos = new Set(vivas.map(i => i.id))
+      setUploadResult(prev => prev ? { ...prev, transacoes: prev.transacoes.filter(i => idsVivos.has(i.id)) } : prev)
+    } catch {
+      setError('A confirmação deu certo, mas não consegui atualizar a lista. Recarregue a página.')
+    }
+  }
+
   async function handleFile(file) {
     if (!file) return
     setUploadError('')
@@ -79,8 +96,7 @@ export default function Extrato() {
     try {
       await extratoApi.confirmar(confirmModal.id, confirmCatId ? parseInt(confirmCatId) : null)
       setConfirmModal(null)
-      setUploadResult(prev => prev ? { ...prev, transacoes: prev.transacoes.filter(i => i.id !== confirmModal.id) } : prev)
-      setPendentesExist(prev => prev.filter(i => i.id !== confirmModal.id))
+      await recarregarAposConfirmar()
     } catch (err) {
       setError(err.response?.data?.mensagem || 'Erro ao confirmar transação.')
     } finally {
@@ -95,8 +111,7 @@ export default function Extrato() {
       const itens = selecionados.map(id => ({ id, categoriaId: parseInt(loteCategoria) }))
       await extratoApi.confirmarLote(itens)
       setSelecionados([]); setLoteCategoria('')
-      setPendentesExist(prev => prev.filter(i => !selecionados.includes(i.id)))
-      setUploadResult(prev => prev ? { ...prev, transacoes: prev.transacoes.filter(i => !selecionados.includes(i.id)) } : prev)
+      await recarregarAposConfirmar()
     } catch { setError('Erro ao confirmar em lote.') }
     finally { setLoteLoading(false) }
   }
@@ -357,6 +372,11 @@ function PendentesList({ items, categorias, onConfirmar, onIgnorar, selecionados
                 {item.categoriaSugeridaNome && (
                   <span className="ml-2 bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 px-1.5 py-0.5 rounded font-medium">
                     {item.categoriaSugeridaNome}
+                  </span>
+                )}
+                {item.possivelTransferencia && (
+                  <span className="ml-2 bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 px-1.5 py-0.5 rounded font-medium">
+                    Pode ser transferência entre suas contas
                   </span>
                 )}
               </p>
