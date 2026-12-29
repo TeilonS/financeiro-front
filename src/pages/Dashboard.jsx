@@ -7,8 +7,8 @@ import {
 import { ChevronLeft, ChevronRight, TrendingUp, TrendingDown, Wallet, Loader2, ShieldCheck, Scale } from 'lucide-react'
 import StatCard from '../components/StatCard'
 import { SkeletonStatCard } from '../components/SkeletonCard'
-import { resumo, listar } from '../api/lancamentos'
-import { evolucao, topCategorias, previsao as fetchPrevisao, comparativo as fetchComparativo } from '../api/relatorios'
+import { resumo } from '../api/lancamentos'
+import { evolucao, previsao as fetchPrevisao, comparativo as fetchComparativo } from '../api/relatorios'
 import * as usuarioApi from '../api/usuario'
 import * as orcamentosApi from '../api/orcamentos'
 import { fmt, MESES, yAxisFmt } from '../utils/formatters'
@@ -54,7 +54,7 @@ function GaugePoupanca({ value }) {
   )
 }
 
-function CircularBudget({ name, current, limit, percent }) {
+function CircularBudget({ name, percent }) {
   const data = [{ value: percent }, { value: 100 - percent }]
   return (
     <div className="flex flex-col items-center">
@@ -82,7 +82,6 @@ export default function Dashboard() {
   const [taxaPoupanca, setTaxaPoupanca] = useState(0)
   const [dadosResumo, setDadosResumo] = useState({ totalReceitas: 0, totalDespesas: 0, saldo: 0 })
   const [dadosEvolucao, setDadosEvolucao] = useState([])
-  const [dadosCategorias, setDadosCategorias] = useState([])
   const [patrimonio, setPatrimonio] = useState(null)
   const [orcamentos, setOrcamentos] = useState([])
   const [previsao, setPrevisao] = useState(null)
@@ -97,10 +96,9 @@ export default function Dashboard() {
         const mesAnterior = mes === 1 ? 12 : mes - 1
         const anoAnterior = mes === 1 ? ano - 1 : ano
 
-        const [resResumo, resEvo, resCats, resPat, resOrc, resPrev, resComp] = await Promise.allSettled([
+        const [resResumo, resEvo, resPat, resOrc, resPrev, resComp] = await Promise.allSettled([
           resumo(mes, ano),
           evolucao(ano),
-          topCategorias({ mes, ano, tipo: 'DESPESA' }),
           usuarioApi.patrimonio(),
           orcamentosApi.listar(mes, ano),
           fetchPrevisao(mes, ano),
@@ -120,7 +118,6 @@ export default function Dashboard() {
           setTaxaPoupanca(rec > 0 ? Math.round(((rec - desp) / rec) * 100) : 0)
         }
         if (ok(resEvo)) setDadosEvolucao((resEvo.value.data.meses || []).map(m => ({ ...m, nomeMes: m.nomeMes.substring(0, 3) })))
-        if (ok(resCats)) setDadosCategorias(resCats.value.data || [])
         if (ok(resPat)) setPatrimonio(resPat.value.data)
         if (ok(resOrc)) setOrcamentos(resOrc.value.data || [])
         if (ok(resPrev)) setPrevisao(resPrev.value.data)
@@ -157,7 +154,7 @@ export default function Dashboard() {
         
         <div className="md:col-span-5 flex justify-center gap-8">
           {orcamentos.slice(0, 2).map(o => (
-            <CircularBudget key={o.id} name={o.categoriaNome} current={o.valorGasto} limit={o.valorLimite} percent={o.percentualUsado} />
+            <CircularBudget key={o.id} name={o.categoriaNome} percent={o.percentualUsado} />
           ))}
         </div>
 

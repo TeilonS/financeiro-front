@@ -23,7 +23,17 @@ export default defineConfig([
       },
     },
     rules: {
-      'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+      // argsIgnorePattern acompanha o varsIgnorePattern que já existia: sem o
+      // plugin react, o eslint não conta <Icon /> como uso da variável Icon, e
+      // um componente recebido por desestruturação é acusado de não usado.
+      'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]', argsIgnorePattern: '^[A-Z_]' }],
     },
+  },
+  {
+    // Os arquivos de contexto exportam o Provider e o hook que o lê. Separá-los
+    // em dois arquivos só para agradar o hot-reload não paga o custo: o aviso é
+    // de ergonomia de desenvolvimento, não de defeito.
+    files: ['src/context/**/*.jsx'],
+    rules: { 'react-refresh/only-export-components': 'off' },
   },
 ])

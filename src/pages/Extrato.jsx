@@ -210,7 +210,7 @@ export default function Extrato() {
 
             {uploadResult.transacoes?.length > 0 ? (
               <PendentesList
-                items={uploadResult.transacoes} categorias={categorias}
+                items={uploadResult.transacoes}
                 onConfirmar={openConfirm} onIgnorar={(item) => handleIgnorar(item, true)}
                 selecionados={selecionados} onToggle={toggleSelecionado}
               />
@@ -302,7 +302,7 @@ export default function Extrato() {
   )
 }
 
-function PendentesList({ items, categorias, onConfirmar, onIgnorar, selecionados = [], onToggle }) {
+function PendentesList({ items, onConfirmar, onIgnorar, selecionados = [], onToggle }) {
   return (
     <div className="divide-y divide-zinc-800">
       {items.map(item => (
