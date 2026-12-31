@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { FileUp, FileDown, Loader2, AlertTriangle, ShieldCheck } from 'lucide-react'
 import * as backupApi from '../api/backup'
+import { fmt, formatDate } from '../utils/formatters'
 import toast from 'react-hot-toast'
 
 export default function Backup() {
   const [loading, setLoading] = useState(false)
+  const [pendente, setPendente] = useState(null)
 
   async function handleExport() {
     setLoading(true)
@@ -23,22 +25,55 @@ export default function Backup() {
     finally { setLoading(false) }
   }
 
-  async function handleImport(e) {
+  // Importar soma ao que já existe. Sem conferir antes, o mesmo arquivo
+  // importado duas vezes dobra os lançamentos em silêncio. Por isso a tela
+  // agora pede a prévia ao servidor e só grava depois que a pessoa olha.
+  function handleArquivoEscolhido(e) {
     const file = e.target.files?.[0]
+    e.target.value = ''
     if (!file) return
-    if (!confirm('Atenção: Os dados do arquivo serão adicionados ao seu cadastro. Deseja continuar?')) return
-    
+
     setLoading(true)
     const reader = new FileReader()
     reader.onload = async (event) => {
+      let dados
       try {
-        const dados = JSON.parse(event.target.result)
-        await backupApi.importar(dados)
-        toast.success('Dados importados com sucesso!')
-      } catch { toast.error('Erro ao importar. Verifique o formato do arquivo.') }
-      finally { setLoading(false); e.target.value = '' }
+        dados = JSON.parse(event.target.result)
+      } catch {
+        toast.error('Não consegui ler o arquivo. Ele precisa ser um backup em JSON.')
+        setLoading(false)
+        return
+      }
+      try {
+        const { data } = await backupApi.previa(dados)
+        setPendente({ dados, previa: data })
+      } catch (err) {
+        toast.error(err.response?.data?.mensagem || 'Não consegui conferir o arquivo. Verifique o formato.')
+      } finally { setLoading(false) }
     }
+    reader.onerror = () => { toast.error('Não consegui ler o arquivo.'); setLoading(false) }
     reader.readAsText(file)
+  }
+
+  async function confirmarImportacao(pularRepetidos) {
+    if (!pendente) return
+    setLoading(true)
+    try {
+      const { data } = await backupApi.importar(pendente.dados, pularRepetidos)
+      const partes = []
+      if (data.categorias) partes.push(`${data.categorias} categoria(s)`)
+      if (data.lancamentos) partes.push(`${data.lancamentos} lançamento(s)`)
+      if (data.orcamentos) partes.push(`${data.orcamentos} orçamento(s)`)
+      if (data.cartoes) partes.push(`${data.cartoes} cartão(ões)`)
+      if (data.recorrencias) partes.push(`${data.recorrencias} recorrência(s)`)
+      toast.success(partes.length ? `Importado: ${partes.join(', ')}.` : 'Nada novo para importar.')
+      if (data.lancamentosPulados) {
+        toast(`${data.lancamentosPulados} lançamento(s) já estavam na conta e não entraram de novo.`, { icon: 'ℹ️' })
+      }
+      setPendente(null)
+    } catch (err) {
+      toast.error(err.response?.data?.mensagem || 'Erro ao importar.')
+    } finally { setLoading(false) }
   }
 
   return (
@@ -73,12 +108,74 @@ export default function Backup() {
             <h2 className="text-lg font-bold text-zinc-900 dark:text-white">Importar dados</h2>
             <p className="text-sm text-zinc-500 mt-1 mb-2">Restaura dados a partir de um arquivo de backup JSON exportado anteriormente.</p>
             <p className="text-xs text-amber-600 dark:text-amber-400 font-bold flex items-center gap-1 mb-6">
-              <AlertTriangle size={12} /> Atenção: a importação adiciona os dados ao seu cadastro atual sem apagar o existente.
+              <AlertTriangle size={12} /> A importação soma ao que já existe. Você confere o que vai entrar antes de confirmar.
             </p>
             <label className="inline-flex bg-amber-500 hover:bg-amber-600 text-white px-6 py-2.5 rounded-xl font-bold text-sm transition-all cursor-pointer">
               Selecionar arquivo
-              <input type="file" className="hidden" accept=".json" onChange={handleImport} disabled={loading} />
+              <input type="file" className="hidden" accept=".json" onChange={handleArquivoEscolhido} disabled={loading} />
             </label>
+
+            {pendente && (
+              <div className="mt-6 border border-zinc-200 dark:border-zinc-700 rounded-2xl overflow-hidden">
+                <div className="px-5 py-4 bg-zinc-50 dark:bg-zinc-800/60">
+                  <p className="text-sm font-bold text-zinc-900 dark:text-white">O que este arquivo traz</p>
+                  <ul className="mt-2 space-y-1 text-sm text-zinc-600 dark:text-zinc-300">
+                    <li><strong>{pendente.previa.lancamentosNovos}</strong> de {pendente.previa.lancamentosNoArquivo} lançamento(s) entrariam</li>
+                    <li><strong>{pendente.previa.categoriasNovas}</strong> de {pendente.previa.categoriasNoArquivo} categoria(s) entrariam</li>
+                    <li><strong>{pendente.previa.orcamentosNovos}</strong> de {pendente.previa.orcamentosNoArquivo} orçamento(s) entrariam</li>
+                  </ul>
+                </div>
+
+                {pendente.previa.repetidos?.length > 0 && (
+                  <div className="border-t border-zinc-200 dark:border-zinc-700">
+                    <div className="px-5 py-3 bg-amber-50 dark:bg-amber-900/20">
+                      <p className="text-sm font-bold text-amber-800 dark:text-amber-300">
+                        {pendente.previa.repetidos.length} lançamento(s) parecem já estar na sua conta
+                      </p>
+                      <p className="text-xs text-amber-700 dark:text-amber-400 mt-0.5">
+                        Mesma descrição, valor, data e categoria. Confira: pode ser repetição de verdade,
+                        ou duas compras iguais no mesmo dia.
+                      </p>
+                    </div>
+                    <ul className="max-h-56 overflow-y-auto divide-y divide-zinc-100 dark:divide-zinc-800">
+                      {pendente.previa.repetidos.map((r, i) => (
+                        <li key={i} className="px-5 py-2.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm">
+                          <span className="text-zinc-700 dark:text-zinc-300 break-words min-w-0">
+                            {r.descricao}
+                            <span className="text-zinc-400 dark:text-zinc-500"> · {r.categoria}</span>
+                          </span>
+                          <span className="flex items-baseline gap-3 shrink-0">
+                            <span className="text-zinc-500 dark:text-zinc-400">{formatDate(r.data)}</span>
+                            <span className="font-medium text-zinc-900 dark:text-white">{fmt(r.valor)}</span>
+                            <span className="text-xs text-zinc-400 dark:text-zinc-500">
+                              arquivo {r.vezesNoArquivo}× · conta {r.vezesNaConta}×
+                            </span>
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                <div className="px-5 py-4 flex flex-wrap gap-2 border-t border-zinc-200 dark:border-zinc-700">
+                  <button onClick={() => confirmarImportacao(true)} disabled={loading}
+                    className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-sm font-medium disabled:opacity-60 flex items-center gap-2">
+                    {loading && <Loader2 size={14} className="animate-spin" />}
+                    {pendente.previa.repetidos?.length > 0 ? 'Importar só o que falta' : 'Importar'}
+                  </button>
+                  {pendente.previa.repetidos?.length > 0 && (
+                    <button onClick={() => confirmarImportacao(false)} disabled={loading}
+                      className="border border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-900/20 px-4 py-2 rounded-xl text-sm font-medium disabled:opacity-60">
+                      Importar tudo, mesmo o repetido
+                    </button>
+                  )}
+                  <button onClick={() => setPendente(null)} disabled={loading}
+                    className="border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 px-4 py-2 rounded-xl text-sm font-medium">
+                    Cancelar
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
