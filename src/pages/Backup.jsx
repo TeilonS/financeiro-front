@@ -7,6 +7,7 @@ import toast from 'react-hot-toast'
 export default function Backup() {
   const [loading, setLoading] = useState(false)
   const [pendente, setPendente] = useState(null)
+  const [avisos, setAvisos] = useState([])
 
   async function handleExport() {
     setLoading(true)
@@ -33,6 +34,7 @@ export default function Backup() {
     e.target.value = ''
     if (!file) return
 
+    setAvisos([])
     setLoading(true)
     const reader = new FileReader()
     reader.onload = async (event) => {
@@ -66,10 +68,17 @@ export default function Backup() {
       if (data.orcamentos) partes.push(`${data.orcamentos} orçamento(s)`)
       if (data.cartoes) partes.push(`${data.cartoes} cartão(ões)`)
       if (data.recorrencias) partes.push(`${data.recorrencias} recorrência(s)`)
+      if (data.investimentos) partes.push(`${data.investimentos} investimento(s)`)
+      if (data.saldosMensais) partes.push(`${data.saldosMensais} saldo(s) mensal(is)`)
+      if (data.proventos) partes.push(`${data.proventos} provento(s)`)
+      if (data.regrasCategorizacao) partes.push(`${data.regrasCategorizacao} regra(s) aprendida(s)`)
       toast.success(partes.length ? `Importado: ${partes.join(', ')}.` : 'Nada novo para importar.')
       if (data.lancamentosPulados) {
         toast(`${data.lancamentosPulados} lançamento(s) já estavam na conta e não entraram de novo.`, { icon: 'ℹ️' })
       }
+      // O que o servidor não conseguiu gravar fica na tela, não num toast que
+      // some em três segundos: é a única pista de que algo do arquivo se perdeu.
+      setAvisos(data.avisos || [])
       setPendente(null)
     } catch (err) {
       toast.error(err.response?.data?.mensagem || 'Erro ao importar.')
@@ -91,7 +100,7 @@ export default function Backup() {
           </div>
           <div className="flex-1">
             <h2 className="text-lg font-bold text-zinc-900 dark:text-white">Exportar dados</h2>
-            <p className="text-sm text-zinc-500 mt-1 mb-6">Baixa um arquivo JSON com todos os seus dados: categorias, lançamentos, orçamentos, cartões e recorrências.</p>
+            <p className="text-sm text-zinc-500 mt-1 mb-6">Baixa um arquivo JSON com todos os seus dados: categorias, lançamentos, orçamentos, cartões, recorrências, investimentos, saldos mensais, proventos e regras aprendidas.</p>
             <button onClick={handleExport} disabled={loading} className="bg-primary-500 hover:bg-primary-600 text-white px-6 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2">
               {loading && <Loader2 size={16} className="animate-spin" />}
               Exportar backup
@@ -114,6 +123,20 @@ export default function Backup() {
               Selecionar arquivo
               <input type="file" className="hidden" accept=".json" onChange={handleArquivoEscolhido} disabled={loading} />
             </label>
+
+            {avisos.length > 0 && (
+              <div className="mt-6 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-2xl px-5 py-4">
+                <p className="text-sm font-bold text-amber-800 dark:text-amber-300 flex items-center gap-2">
+                  <AlertTriangle size={14} /> Parte do arquivo não pôde ser importada
+                </p>
+                <ul className="mt-2 space-y-1 text-sm text-amber-700 dark:text-amber-400 list-disc list-inside">
+                  {avisos.map((a, i) => <li key={i}>{a}</li>)}
+                </ul>
+                <p className="text-xs text-amber-600 dark:text-amber-500 mt-2">
+                  Costuma acontecer quando o arquivo foi editado à mão ou veio de uma versão antiga incompleta.
+                </p>
+              </div>
+            )}
 
             {pendente && (
               <div className="mt-6 border border-zinc-200 dark:border-zinc-700 rounded-2xl overflow-hidden">
@@ -186,7 +209,7 @@ export default function Backup() {
               <h3 className="font-bold">O que é incluído no backup</h3>
            </div>
            <ul className="grid grid-cols-2 gap-y-2 gap-x-8">
-              {['Categorias', 'Lançamentos', 'Orçamentos', 'Cartões', 'Recorrências'].map(item => (
+              {['Categorias', 'Lançamentos', 'Orçamentos', 'Cartões', 'Recorrências', 'Investimentos', 'Saldos mensais', 'Proventos', 'Regras aprendidas'].map(item => (
                 <li key={item} className="flex items-center gap-2 text-sm text-zinc-500">
                   <div className="w-1 h-1 rounded-full bg-primary-500" />
                   {item}
