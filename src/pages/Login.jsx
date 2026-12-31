@@ -3,7 +3,7 @@ import { useNavigate, Navigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import * as authApi from '../api/auth'
 import api from '../api'
-import { Loader2, Wallet, Mail, Lock, User, Eye, EyeOff } from 'lucide-react'
+import { Loader2, Wallet, Mail, Lock, User, Eye, EyeOff , KeyRound } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 const inputCls = 'auth-input w-full pl-11 pr-4 py-3 rounded-xl text-sm bg-zinc-50 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500/40 focus:border-primary-500/40 transition-colors'
@@ -12,7 +12,7 @@ export default function Entrar() {
   const { login, user } = useAuth()
   const navigate = useNavigate()
   const [mode, setMode] = useState('login') // 'login', 'register', 'forgot'
-  const [form, setForm] = useState({ nome: '', email: '', senha: '', confirmar: '' })
+  const [form, setForm] = useState({ nome: '', email: '', senha: '', confirmar: '', convite: '' })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [showPwd, setShowPwd] = useState(false)
@@ -47,7 +47,7 @@ export default function Entrar() {
         login({ nome: res.data.nome, email: res.data.email })
         navigate('/')
       } else if (mode === 'register') {
-        const res = await authApi.register(form.nome, form.email, form.senha)
+        const res = await authApi.register(form.nome, form.email, form.senha, form.convite)
         login({ nome: res.data.nome, email: res.data.email })
         navigate('/')
       } else {
@@ -114,6 +114,19 @@ export default function Entrar() {
                 <input id="email" type="email" required autoComplete="email" value={form.email} onChange={set('email')} placeholder="voce@email.com" className={inputCls} />
               </div>
             </div>
+            {mode === 'register' && (
+              <div>
+                <label htmlFor="convite" className={labelCls}>Código de convite</label>
+                <div className="relative">
+                  <KeyRound size={16} className={iconCls} />
+                  <input id="convite" type="text" autoComplete="off" value={form.convite} onChange={set('convite')}
+                         placeholder="Se você recebeu um" className={inputCls} />
+                </div>
+                <p className="text-xs text-zinc-500 mt-1.5">
+                  Deixe em branco se ninguém pediu um código a você.
+                </p>
+              </div>
+            )}
             {mode !== 'forgot' && (
               <div>
                 <label htmlFor="senha" className={labelCls}>Senha</label>
